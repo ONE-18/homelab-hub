@@ -58,3 +58,24 @@ for name, command in SCRIPT_MAP.items():
 @bp.route("/scripts", methods=["GET"])
 def list_scripts():
     return jsonify({"routes": list(SCRIPT_MAP.keys())})
+
+
+# Health/check endpoint to verify SSH connection and remote command execution
+@bp.route("/scripts/check-connection", methods=["GET"])
+def check_connection():
+    """Attempt a simple remote command to verify SSH connection.
+
+    Optional query param `cmd` to run a custom test command (default: echo connection_ok).
+    """
+    cmd = request.args.get("cmd", "echo connection_ok")
+    timeout = request.args.get("timeout")
+    try:
+        to = int(timeout) if timeout is not None else None
+    except Exception:
+        to = None
+
+    try:
+        result = run_remote_command(cmd, timeout=to)
+        return jsonify({"ok": True, "command": cmd, **result}), 200
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 500

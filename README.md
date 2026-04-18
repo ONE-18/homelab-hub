@@ -327,6 +327,53 @@ alembic revision --autogenerate -m "description of changes"
 
 Note: The app also calls `db.create_all()` on startup as a fallback for fresh databases.
 
+### Environment variables for development
+
+Copy the example env files and fill in your values. Do NOT commit secrets.
+
+Backend (SSH + app):
+
+```bash
+cp backend/.env.example backend/.env
+# Edit backend/.env and set at minimum:
+# SSH_HOST, SSH_USER and either SSH_PASSWORD or SSH_PRIVATE_KEY
+# Then load the variables and run the backend:
+set -a; source backend/.env; set +a
+python backend/wsgi.py
+```
+
+Test the scripts SSH check endpoint (server default `http://localhost:5001`):
+
+```bash
+# simple check (default command: echo connection_ok)
+curl -i http://localhost:5001/scripts/check-connection
+
+# custom command (URL-encode spaces)
+curl -i "http://localhost:5001/scripts/check-connection?cmd=uname%20-a"
+
+# set a timeout (seconds)
+curl -i "http://localhost:5001/scripts/check-connection?timeout=5"
+```
+
+Frontend (Vite):
+
+```bash
+cp frontend/.env.example frontend/.env.local
+# then start dev server
+cd frontend
+npm run dev
+```
+
+If you need to load the backend env without copying the file, you can export individual variables instead:
+
+```bash
+export SSH_HOST=192.0.2.10
+export SSH_USER=juan
+export SSH_PASSWORD=your_password
+python backend/wsgi.py
+```
+
+
 ## Configuration
 
 | Variable | Default | Description |
